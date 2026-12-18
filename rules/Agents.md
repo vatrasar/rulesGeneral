@@ -9,6 +9,12 @@ trigger: always_on
 - **`project/` (Primary Codebase & Tests):**
   - All project source code, CLI tools, modules, reusable scripts, **and automated tests** (e.g., `project/tests/`) **must be created and maintained inside `project/`**.
   - Keep automated unit and integration tests isolated from production data and runtime state (use ephemeral/in-memory fixtures or temporary directories).
+- **`project/config/` (Local Configuration & Secrets — Gitignored):**
+  - Store all local configuration files, API keys, tokens, and credentials inside `project/config/`. Never hardcode secrets or place them in tracked source directories.
+  - Keep `project/config/` contents ignored in `project/.gitignore` (`config/*` and `!config/.gitkeep`).
+- **`project/data/` (Local Data & Runtime State — Gitignored):**
+  - Store local databases, caches, knowledge files, and agent-generated runtime data inside `project/data/` instead of scattering them across `project/` or source folders.
+  - Keep `project/data/` contents ignored in `project/.gitignore` (`data/*` and `!data/.gitkeep`).
 - **`.agents/` (Agent Rules & Skills):**
   - `.agents/rules/`: Persistent, high-signal operational rules for the coding agent.
   - `.agents/skills/`: Modular, on-demand procedural skills (`SKILL.md` + optional `scripts/`, `references/`, `examples/`).

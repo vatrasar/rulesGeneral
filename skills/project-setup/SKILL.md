@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Handles project initialization and setup when starting a new project. Activates when the user indicates setting up a project (e.g., 'setup projektu', 'robię setup projektu', 'nowy projekt', 'start new project', 'project setup', 'initialize project'). Translates user-provided project goals and descriptions from Polish (or any input language) into English and populates the project-info rule.
+description: Handles project initialization and setup when starting a new project. Activates when the user indicates setting up a project (e.g., 'setup projektu', 'robię setup projektu', 'nowy projekt', 'start new project', 'project setup', 'initialize project'). Translates project goals into English, populates project-info.md, creates default config/ and data/ directories, and configures a stack-appropriate .gitignore.
 ---
 
 # Project Setup Skill
@@ -44,9 +44,29 @@ This skill is designed for the initial phase where general rules are copied into
      - **`# Features Info`**:
        - Under `Below are brief descriptions of each feature:`, list each identified feature with a concise description (e.g., `- **Auth**: User authentication and session management.`).
 
-4. **Confirm and Guide Next Steps:**
+4. **Initialize Default Directories & `.gitignore`:**
+   - Identify the project type, language, and toolchain (e.g., Python, Node.js, C#/.NET, Android/Gradle, Rust, Bash) to determine expected build artifacts, caches, virtual environments, and IDE/OS files.
+   - Inside the project folder (e.g., `project/`), create the following default directories if they do not already exist:
+     - `config/` — for local configuration files, API keys, tokens, and secrets.
+     - `data/` — for local databases, knowledge files, caches, and agent-generated runtime data.
+   - Because Git does not track empty directories, add an empty `.gitkeep` file inside each (`config/.gitkeep`, `data/.gitkeep`) so the folders are preserved in version control while their contents stay untracked.
+   - Create or update `.gitignore` inside the project folder (preserving any existing rules):
+     - Add stack-appropriate ignore patterns for the detected language/framework (plus common environment/secret files like `.env`, `.env.*`, and OS/IDE artifacts).
+     - Ignore the **contents** of `config/` and `data/` while keeping `.gitkeep` tracked:
+       ```gitignore
+       # Local configuration & secrets (keep empty folder via .gitkeep)
+       config/*
+       !config/.gitkeep
+
+       # Local runtime data, databases & knowledge files (keep empty folder via .gitkeep)
+       data/*
+       !data/.gitkeep
+       ```
+     - Do **not** ignore `.agents/` unless explicitly requested, as it holds version-controlled agent rules and skills.
+
+5. **Confirm and Guide Next Steps:**
    - Report back to the user in Polish.
-   - Show the translated summary and the changes made to `project-info.md`.
+   - Show the translated summary, the changes made to `project-info.md`, the created `config/` and `data/` directories (with `.gitkeep`), and the `.gitignore` rules configured for the detected stack.
    - Ask for confirmation or adjustments.
    - Suggest the next steps (e.g., creating the first feature using `create-feature`, setting up architecture, or configuring tech stack dependencies).
 

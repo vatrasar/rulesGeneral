@@ -148,3 +148,9 @@ abstract class [NameOfApp]Db : RoomDatabase() {
 ## Dependency Injection (DI)
 we use hilt for DI.
 inside of core/di there are Modules which are used to add things like repositories and ect to di container
+
+## Local Config & Data Directories (`config/` and `data/`)
+
+- **`config/` (Local Configuration & Secrets):** Store local configuration files, API keys, tokens, and credentials in `config/` inside `project/`. Never hardcode secrets or commit them to tracked source folders.
+- **`data/` (Local Data & Runtime State):** Store local databases, caches, knowledge files, and agent-generated runtime data in `data/` inside `project/` instead of scattering them across source folders.
+- **Gitignore Policy:** Keep the contents of both directories ignored in `project/.gitignore` while preserving the empty folders via `.gitkeep` (`config/*`, `!config/.gitkeep`, `data/*`, `!data/.gitkeep`).

@@ -149,3 +149,9 @@ In Rust, avoid heavyweight reflection-based DI containers. Use explicit struct c
 - Configuration is strongly typed via an `AppConfig` struct in `src/core/config/app_config.rs` with `#[derive(Serialize, Deserialize, Clone)]`.
 - The configuration file (`config.toml` or `config.json`) is stored in the per-user configuration directory (`~/.config/<app_name>/` or `~/.local/share/<app_name>/`).
 - Default values must be provided using `#[serde(default)]` or `Default::default()`.
+
+## Local Config & Data Directories (`config/` and `data/`)
+
+- **`config/` (Local Configuration & Secrets):** Store local configuration files, API keys, tokens, and credentials in `config/` inside `project/`. Never hardcode secrets or commit them to tracked source folders.
+- **`data/` (Local Data & Runtime State):** Store local databases, caches, knowledge files, and agent-generated runtime data in `data/` inside `project/` instead of scattering them across source folders.
+- **Gitignore Policy:** Keep the contents of both directories ignored in `project/.gitignore` while preserving the empty folders via `.gitkeep` (`config/*`, `!config/.gitkeep`, `data/*`, `!data/.gitkeep`).

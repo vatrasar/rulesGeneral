@@ -45,7 +45,6 @@ trigger: always_on
 
 ### 4.1 Strict File Length Limit (≤ 500 Lines)
 - **Hard Ceiling:** No source code or script file may exceed **500 lines of code**.
-- **Verification Tool:** Run `python3 .agents/skills/line-count/scripts/line_count.py project --check` (from the `line-count` skill) to verify all files in one command with compact output.
 
 - **Explicit Exception (`.agents/workflows/*.py`):** Antigravity `run_workflow` orchestration scripts in `.agents/workflows/` are explicitly exempt from the 500-line ceiling because `run_workflow` does not support default local-module imports and exposes its orchestration primitives (`agent`, `parallel`, `pipeline`, `phase`, `log`) directly inside the script. Keep them self-contained and readable rather than splitting them with fragile import hacks.
 
@@ -64,5 +63,5 @@ trigger: always_on
 ### 4.3 Code Quality & Maintainability
 - **Type Annotations:** Use explicit type hints (e.g., Python `typing`) across function signatures and public APIs.
 - **Single Responsibility Principle (SRP):** Keep functions small, focused, and shallowly nested; use early returns to avoid deep `if/else` trees.
-- **DRY & Shared Utilities:** Extract repeated logic (e.g., config loaders, logging setup, path helpers) into shared utilities instead of duplicating code.
-- **Robust Error Handling:** Avoid bare `except:` clauses or silent error swallowing. Catch specific exceptions and emit clear, actionable error messages.
+- **DRY & Shared Utilities:** Extract common utility functions (e.g., database connection helpers, workspace configuration loaders, common logging setup) into shared library modules instead of duplicating them across scripts.
+- **Zero Silent Error Swallowing:** Never use bare `except:` or `except Exception: pass` to hide failures in scripts. Catch specific exceptions and always emit a clear, actionable diagnostic message visible to the calling agent (on `stderr`/CLI output, or in a dedicated warning/error field for `--json` output) stating what failed and why.

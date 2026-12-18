@@ -9,12 +9,6 @@ trigger: always_on
 - **`project/` (Primary Codebase & Tests):**
   - All project source code, CLI tools, modules, reusable scripts, **and automated tests** (e.g., `project/tests/`) **must be created and maintained inside `project/`**.
   - Keep automated unit and integration tests isolated from production data and runtime state (use ephemeral/in-memory fixtures or temporary directories).
-- **`project/config/` (Local Configuration & Secrets — Gitignored):**
-  - Store all local configuration files, API keys, tokens, and credentials inside `project/config/`. Never hardcode secrets or place them in tracked source directories.
-  - Keep `project/config/` contents ignored in `project/.gitignore` (`config/*` and `!config/.gitkeep`).
-- **`project/data/` (Local Data & Runtime State — Gitignored):**
-  - Store local databases, caches, knowledge files, and agent-generated runtime data inside `project/data/` instead of scattering them across `project/` or source folders.
-  - Keep `project/data/` contents ignored in `project/.gitignore` (`data/*` and `!data/.gitkeep`).
 - **`.agents/` (Agent Rules & Skills):**
   - `.agents/rules/`: Persistent, high-signal operational rules for the coding agent.
   - `.agents/skills/`: Modular, on-demand procedural skills (`SKILL.md` + optional `scripts/`, `references/`, `examples/`).
@@ -51,7 +45,11 @@ trigger: always_on
 
 ### 4.1 Strict File Length Limit (≤ 500 Lines)
 - **Hard Ceiling:** No source code or script file may exceed **500 lines of code**.
-- **Mandatory Decomposition:** If a script or module approaches or exceeds 500 lines, break it down into cohesive submodules across separate files (e.g., a package `project/<tool_name>/` with `__init__.py` and focused modules).
+- **Verification Tool:** Run `python3 .agents/skills/line-count/scripts/line_count.py project --check` (from the `line-count` skill) to verify all files in one command with compact output.
+
+- **Explicit Exception (`.agents/workflows/*.py`):** Antigravity `run_workflow` orchestration scripts in `.agents/workflows/` are explicitly exempt from the 500-line ceiling because `run_workflow` does not support default local-module imports and exposes its orchestration primitives (`agent`, `parallel`, `pipeline`, `phase`, `log`) directly inside the script. Keep them self-contained and readable rather than splitting them with fragile import hacks.
+
+- **Mandatory Decomposition:** For all other scripts and modules, if a file approaches or exceeds 500 lines, it **must** be broken down into cohesive, well-structured submodules across separate files (e.g., by splitting logic into packages, helper modules, or domain-specific layers).
 - **Proactive Refactoring:** When modifying an oversized legacy file, prioritize decomposing it into modular components that comply with the ≤ 500-line limit.
 
 ### 4.2 Modular Architecture & Separation of Concerns (SoC)

@@ -116,3 +116,9 @@ We use a simplified, custom Dependency Injection (DI) container pattern without 
 - **Usage in Views:** When a view needs to instantiate its ViewModel, it must access the container using `page = ft.context.page` and then retrieve the container with `page.session.store.get("di_container")`.
 - **Properties:** All properties in the container that provide access to services, repositories, or other dependencies MUST use the `@property` decorator.
 - **Constraint:** The constructor of any ViewModel MUST ONLY be called by the `AppDIContainer` (via its ViewModel build method). Views or other components must never instantiate ViewModels directly.
+
+## Local Config & Data Directories (`config/` and `data/`)
+
+- **`config/` (Local Configuration & Secrets):** Store local configuration files, API keys, tokens, and credentials in `config/` inside `project/`. Never hardcode secrets or commit them to tracked source folders.
+- **`data/` (Local Data & Runtime State):** Store local databases, caches, knowledge files, and agent-generated runtime data in `data/` inside `project/` instead of scattering them across source folders.
+- **Gitignore Policy:** Keep the contents of both directories ignored in `project/.gitignore` while preserving the empty folders via `.gitkeep` (`config/*`, `!config/.gitkeep`, `data/*`, `!data/.gitkeep`).

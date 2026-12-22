@@ -18,6 +18,10 @@ Before implementing:
 
 - If something is unclear, stop. Name what's confusing. Ask.
 
+## Empirical Calibration Over Guessed Limits
+
+- **No Arbitrary Magic Numbers:** When a design depends on uncertain thresholds or limits (e.g., token budgets, rolling-state caps, chunk sizes, split thresholds, probability cutoffs) and you do not have real data, do **not** present a guessed number as an answer. Say explicitly that it is untested and **propose running a small empirical test** (e.g., in `project/lab/`) to measure what actually works best.
+- **Measure Cost & Quality Together (Including Subagent Cold-Start):** Every calibration test and architecture trade-off must weigh output quality (e.g., whether a summary drops essential context) against real token cost — explicitly accounting for **subagent cold-start overhead** (system prompt, rules, tool schemas burned every time a fresh subagent is spawned).
 
 ## Git
 Never make by yourself git commit or git reset, unless i will explicitly tell you to do so

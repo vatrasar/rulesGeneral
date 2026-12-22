@@ -9,6 +9,7 @@ trigger: always_on
 - **System 1 (Non-Generative Decision Engine):**
   - Fast, low-cost decision models (e.g., OpenRouter Decisions API models such as `perplexity/pplx-decider-*` or `typesafe/jev-router`) supporting only structured decision primitives (`noul`, `choice`, `score` with criteria).
   - Use for deterministic classification, routing, gating, and triage. Never expect free-form text, extraction prose, or multi-step reasoning from System 1.
+  - **`choice` Pitfall (Strictly Single-Winner / Mutually Exclusive Only):** `choice` always forces a single output value. **Never** use `choice` when 0, 1, or multiple candidates may validly match (e.g., matching duplicates across top-K candidates where 2+ duplicates exist, or routing facts that legitimately fit multiple chapters). For any multi-match or threshold-gated task, retrieve top-K candidates (e.g., via vectors) and evaluate **each candidate independently** with a separate `noul` or `score` check against a probability/score threshold.
 - **System 2 (Generative / Reasoning LLM & Agents):**
   - Full generative or reasoning models (and delegated subagents) used for complex analysis, synthesis, code generation, and ambiguous edge cases that require judgment.
   - Reserve System 2 for reasoning-heavy work rather than using it where a configured System 1 decision step already handles triage/routing.

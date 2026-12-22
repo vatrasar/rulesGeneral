@@ -9,6 +9,9 @@ trigger: always_on
 - **`project/` (Primary Codebase & Tests):**
   - All project source code, CLI tools, modules, reusable scripts, **and automated tests** (e.g., `project/tests/`) **must be created and maintained inside `project/`**.
   - Keep automated unit and integration tests isolated from production data and runtime state (use ephemeral/in-memory fixtures or temporary directories).
+- **`project/lab/` (Untracked Experiment Scratchpad):**
+  - Use `project/lab/` for all ad-hoc experiments, benchmarks, quick prototypes, and throwaway test scripts.
+  - `project/lab/*` is ignored by Git (only `project/lab/.gitkeep` is tracked); changes inside `project/lab/` do **not** need to be recorded in `.agents/rules/project-state.md`.
 - **`.agents/` (Agent Rules & Skills):**
   - `.agents/rules/`: Persistent, high-signal operational rules for the coding agent.
   - `.agents/skills/`: Modular, on-demand procedural skills (`SKILL.md` + optional `scripts/`, `references/`, `examples/`).
@@ -65,3 +68,12 @@ trigger: always_on
 - **Single Responsibility Principle (SRP):** Keep functions small, focused, and shallowly nested; use early returns to avoid deep `if/else` trees.
 - **DRY & Shared Utilities:** Extract common utility functions (e.g., database connection helpers, workspace configuration loaders, common logging setup) into shared library modules instead of duplicating them across scripts.
 - **Zero Silent Error Swallowing:** Never use bare `except:` or `except Exception: pass` to hide failures in scripts. Catch specific exceptions and always emit a clear, actionable diagnostic message visible to the calling agent (on `stderr`/CLI output, or in a dedicated warning/error field for `--json` output) stating what failed and why.
+
+### 4.4 Python Virtual Environment (`project/.venv`)
+- **Always use `project/.venv`:** Run all Python scripts, tools, and tests with `project/.venv/bin/python` (never the global system `python`/`python3`).
+- **Install dependencies only into `project/.venv`:** Use `uv pip install --python project/.venv/bin/python <pkg>` (or `project/.venv/bin/pip`) — never install packages globally.
+- **Keep it tracked cleanly:** `project/.venv/` is ignored by `project/.gitignore`; recreate it with `uv venv project/.venv --python 3.12` if missing.
+
+### 4.5 Default Knowledge Storage (`SQLite`)
+- **SQLite by Default for Collected Knowledge & Structured State:** Store extracted knowledge, atomic facts, metadata, relations, embeddings/indices, and queryable pipeline state in a **SQLite database** rather than scattering them across flat JSON/JSONL/text files. SQLite is easier to search, filter, join, update incrementally, and manage safely.
+- **Human-Facing Files Only Where Appropriate:** Reserve flat files for human-edited configuration/specs (e.g., `blueprint.yaml`) and final readable deliverables (e.g., generated Markdown handbook chapters).
